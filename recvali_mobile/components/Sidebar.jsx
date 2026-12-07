@@ -32,7 +32,7 @@ const MENU_SECTIONS = [
   {
     title: 'INPATIENT STATEMENTS',
     items: [
-      { label: 'Patients', icon: 'people-outline', route: '/patients' },
+      { label: 'Patients', icon: 'people-outline', route: '../patients' },
       { label: 'Inpatient Statements', icon: 'document-text-outline', route: '/inpatient-statements' },
     ],
   },
