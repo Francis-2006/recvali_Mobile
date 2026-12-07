@@ -3,7 +3,8 @@
     "scheme": ["recvali-mobile"],
     "plugins": [
       "expo-router",
-      "expo-status-bar"
+      "expo-status-bar",
+      "@react-native-community/datetimepicker"
     ],
     "name": "recvali_mobile",
     "slug": "recvali_mobile",
