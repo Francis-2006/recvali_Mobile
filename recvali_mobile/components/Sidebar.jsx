@@ -26,13 +26,13 @@ const MENU_SECTIONS = [
     items: [
       { label: 'Home', icon: 'home-outline', route: '../dashboard' },
       { label: 'Bed Utilization', icon: 'bed-outline', route: '/bed-utilization' },
-      { label: 'Wards', icon: 'grid-outline', route: '/wards' },
+      { label: 'Wards', icon: 'grid-outline', route: '../wards' },
     ],
   },
   {
     title: 'INPATIENT STATEMENTS',
     items: [
-      { label: 'Patients', icon: 'people-outline', route: '/patients' },
+      { label: 'Patients', icon: 'people-outline', route: '../patients' },
       { label: 'Inpatient Statements', icon: 'document-text-outline', route: '/inpatient-statements' },
     ],
   },
