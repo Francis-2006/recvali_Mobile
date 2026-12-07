@@ -30,6 +30,12 @@ export async function apiRequest(
 
   const data = await res.json().catch(() => ({}));
 
+
+   // 401 means the token expired. Send the user to login
+  if (res.status === 401) {
+    router.replace('/auth/login');
+  }
+  
   if (!res.ok) {
     const message =
       typeof data.detail === 'string'
