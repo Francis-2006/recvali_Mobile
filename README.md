@@ -6,3 +6,7 @@ I have Worked on
 3.Wards
 
 4.Inpatient statement
+
+5.Report(Monthly and Yearly) & Downloads
+
+6.Reconciliation(Monthly and yearly)
