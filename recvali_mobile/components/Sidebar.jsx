@@ -26,7 +26,7 @@ const MENU_SECTIONS = [
     items: [
       { label: 'Home', icon: 'home-outline', route: '../dashboard' },
       { label: 'Bed Utilization', icon: 'bed-outline', route: '/bed-utilization' },
-      { label: 'Wards', icon: 'grid-outline', route: '/wards' },
+      { label: 'Wards', icon: 'grid-outline', route: '../wards' },
     ],
   },
   {
