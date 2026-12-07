@@ -6,7 +6,8 @@
     "plugins": [
       "expo-router",
       "expo-status-bar",
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      "expo-sharing"
     ],
     "name": "recvali_mobile",
     "slug": "recvali_mobile",

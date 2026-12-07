@@ -39,9 +39,9 @@ const MENU_SECTIONS = [
   {
     title: 'ANALYSIS',
     items: [
-      { label: 'Reconciliation', icon: 'swap-horizontal-outline', route: '/reconciliation' },
-      { label: 'Reconciliation / Monthly', icon: 'swap-horizontal-outline', route: '/reconciliation-monthly' },
-      { label: 'Reports', icon: 'trending-up-outline', route: '/reports' },
+      { label: 'Reconciliation', icon: 'swap-horizontal-outline', route: '../reconciliation' },
+      { label: 'Reconciliation / Monthly', icon: 'swap-horizontal-outline', route: '../reconciliation-monthly' },
+      { label: 'Reports', icon: 'trending-up-outline', route: '../reports' },
     ],
   },
   {
