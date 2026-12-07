@@ -41,16 +41,19 @@ export async function getPatientsPage({ page, pageSize, token }) {
  * patient: { hospital_number, patient_name, gender, date_of_birth, age, phone, address }
  */
 export function createPatient({ patient, token }) {
-
   return apiRequest(PATIENTS_PATH, {
     method: "POST",
     body: patient,
     token,
   });
 }
-    
 
 export function updatePatient({ patientId, patient, token }) {
+  const numericPatientId = Number(patientId);
+  if (!Number.isInteger(numericPatientId) || numericPatientId <= 0) {
+    throw new Error("Patient ID must be a valid integer.");
+  }
+
   // The API update schema does not allow hospital_number.
   // It is read-only after the patient record is created.
   const allowedFields = [
@@ -73,10 +76,10 @@ export function updatePatient({ patientId, patient, token }) {
     "Editing patient id:",
     patientId,
     "URL path:",
-    `${PATIENTS_PATH}/${patientId}`,
+    `${PATIENTS_PATH}/${numericPatientId}`,
   );
 
-  return apiRequest(`${PATIENTS_PATH}/${patientId}`, {
+  return apiRequest(`${PATIENTS_PATH}/${numericPatientId}`, {
     method: "PATCH",
     body: updateBody,
     token,

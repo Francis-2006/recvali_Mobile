@@ -16,29 +16,7 @@ import { useAuth } from '../../context/AuthContext';
 import { getWardsList } from '../../service/wards';
 import NavBar from '../../components/NavBar';
 import WardCard from '../../components/WardCard';
-
-/**
- * Read a field from a ward object, trying each name in turn.
- * Lets the page work whether the API uses "id" or "ward_id", and so on.
- */
-function getField(ward, ...names) {
-  for (const name of names) {
-    if (ward[name] !== undefined && ward[name] !== null) return ward[name];
-  }
-  return undefined;
-}
-
-/**
- * A ward counts as active unless the API says it is not.
- * Works with is_active, active, or status fields.
- */
-function isActive(ward) {
-  const flag = getField(ward, 'is_active', 'active');
-  if (flag !== undefined) return flag === true || flag === 1 || flag === 'true';
-  const status = getField(ward, 'status');
-  if (status !== undefined) return String(status).toLowerCase() === 'active';
-  return true; // no status field: treat the ward as active
-}
+import { getWardField, isWardActive } from '../../utils/wards';
 
 export default function WardsScreen() {
   const router = useRouter();
@@ -75,13 +53,13 @@ export default function WardsScreen() {
   }, [isAuthenticated, loadWards, router]);
 
   // Only active wards are shown and counted
-  const activeWards = useMemo(() => wards.filter(isActive), [wards]);
+  const activeWards = useMemo(() => wards.filter(isWardActive), [wards]);
 
   // Total default beds across all active wards
   const totalBeds = useMemo(
     () =>
       activeWards.reduce(
-        (sum, w) => sum + (Number(getField(w, 'default_beds', 'default_bed_count', 'beds')) || 0),
+        (sum, w) => sum + (Number(getWardField(w, 'default_beds', 'default_bed_count', 'beds')) || 0),
         0
       ),
     [activeWards]
@@ -93,7 +71,7 @@ export default function WardsScreen() {
     () =>
       query
         ? activeWards.filter((w) =>
-            String(getField(w, 'name', 'ward_name') ?? '').toLowerCase().includes(query)
+            String(getWardField(w, 'name', 'ward_name') ?? '').toLowerCase().includes(query)
           )
         : activeWards,
     [activeWards, query]
@@ -153,14 +131,14 @@ export default function WardsScreen() {
               <FlatList
                 data={visibleWards}
                 keyExtractor={(item, index) =>
-                  String(getField(item, 'id', 'ward_id') ?? index)
+                  String(getWardField(item, 'id', 'ward_id') ?? index)
                 }
                 renderItem={({ item }) => (
                   <WardCard
-                    id={getField(item, 'id', 'ward_id')}
-                    name={getField(item, 'name', 'ward_name')}
-                    defaultBeds={getField(item, 'default_beds', 'default_bed_count', 'beds')}
-                    facilityId={getField(item, 'facility_id', 'facility')}
+                    id={getWardField(item, 'id', 'ward_id')}
+                    name={getWardField(item, 'name', 'ward_name')}
+                    defaultBeds={getWardField(item, 'default_beds', 'default_bed_count', 'beds')}
+                    facilityId={getWardField(item, 'facility_id', 'facility')}
                   />
                 )}
                 contentContainerStyle={{ paddingBottom: 24 }}

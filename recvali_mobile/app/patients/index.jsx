@@ -6,7 +6,6 @@ import { useEffect, useState, useCallback } from 'react';
 import {
   View,
   Text,
-  TextInput,
   TouchableOpacity,
   FlatList,
   ActivityIndicator,
@@ -22,81 +21,11 @@ import {
 import NavBar from '../../components/NavBar';
 import PatientCard from '../../components/PatientCard';
 import AddPatientModal from '../../components/AddPatientModal';
-import SelectField from '../../components/SelectField';
+import PatientFilters from '../../components/PatientFilters';
+import { applyPatientFilters, getPatientId } from '../../utils/patients';
 
 // Number of patients shown on each page
 const PAGE_SIZE = 5;
-
-// Sort choices. "value" is used in the code, "label" is shown to the user
-const SORT_OPTIONS = [
-  { value: 'recent', label: 'Recently added' },
-  { value: 'name', label: 'Name (A-Z)' },
-  { value: 'oldest', label: 'Oldest first' },
-];
-
-// Gender choices. "all" means no gender filter
-const GENDER_OPTIONS = [
-  { value: 'all', label: 'All' },
-  { value: 'Male', label: 'Male' },
-  { value: 'Female', label: 'Female' },
-];
-
-/**
- * Get the id of a patient, whichever name the API uses for it.
- */
-function getPatientId(patient) {
-  return patient.id ?? patient.patient_id;
-}
-
-/**
- * Turn a patient's creation time into a number so it can be sorted.
- * Uses created_at if the API sends it. Otherwise uses the id,
- * where a higher id means the patient was added later.
- */
-function creationValue(patient) {
-  if (patient.created_at) return new Date(patient.created_at).getTime();
-  return Number(getPatientId(patient)) || 0;
-}
-
-/**
- * Apply the search, gender filter and sort to the patients on this page.
- * Returns a new array. The original list is not changed.
- */
-function applyFilters(patients, { query, gender, sortBy }) {
-  let result = patients;
-
-  // 1. Search by name, hospital number or phone
-  if (query) {
-    result = result.filter((p) =>
-      [p.patient_name, p.hospital_number, p.phone].some((value) =>
-        String(value ?? '').toLowerCase().includes(query)
-      )
-    );
-  }
-
-  // 2. Gender filter. "all" keeps everyone
-  if (gender !== 'all') {
-    result = result.filter((p) => p.gender === gender);
-  }
-
-  // 3. Sort. Copy the array first so the state is not changed in place
-  result = [...result];
-
-  if (sortBy === 'name') {
-    // Name A-Z
-    result.sort((a, b) =>
-      String(a.patient_name ?? '').localeCompare(String(b.patient_name ?? ''))
-    );
-  } else if (sortBy === 'oldest') {
-    // Oldest first: smallest creation value at the top
-    result.sort((a, b) => creationValue(a) - creationValue(b));
-  } else {
-    // Recently added (default): largest creation value at the top
-    result.sort((a, b) => creationValue(b) - creationValue(a));
-  }
-
-  return result;
-}
 
 export default function PatientsScreen() {
   const router = useRouter();
@@ -201,7 +130,7 @@ export default function PatientsScreen() {
   };
 
   // The patients on this page, after search, gender filter and sort
-  const visiblePatients = applyFilters(patients, {
+  const visiblePatients = applyPatientFilters(patients, {
     query: search.trim().toLowerCase(),
     gender,
     sortBy,
@@ -218,45 +147,17 @@ export default function PatientsScreen() {
       <NavBar title="Patients" />
 
       <View style={styles.content}>
-        {/* Count of patients. Shows the server total when it is available */}
-        <Text style={styles.count}>
-          {visiblePatients.length} of {total ?? patients.length} patients
-        </Text>
-
-        {/* Search box */}
-        <TextInput
-          style={styles.search}
-          placeholder="Name, hospital no. or phone"
-          placeholderTextColor="#9aa3b2"
-          value={search}
-          onChangeText={setSearch}
-          autoCapitalize="none"
+        <PatientFilters
+          visibleCount={visiblePatients.length}
+          totalCount={total ?? patients.length}
+          search={search}
+          onSearchChange={setSearch}
+          onAdd={openAddForm}
+          sortBy={sortBy}
+          onSortChange={setSortBy}
+          gender={gender}
+          onGenderChange={setGender}
         />
-
-        {/* Opens the add popup */}
-        <TouchableOpacity style={styles.newButton} onPress={openAddForm}>
-          <Text style={styles.newButtonText}>+ New patient</Text>
-        </TouchableOpacity>
-
-        {/* Sort and gender dropdowns, side by side */}
-        <View style={styles.filterRow}>
-          <View style={styles.filterItem}>
-            <SelectField
-              label="Sort by"
-              options={SORT_OPTIONS}
-              value={sortBy}
-              onChange={setSortBy}
-            />
-          </View>
-          <View style={styles.filterItem}>
-            <SelectField
-              label="Gender"
-              options={GENDER_OPTIONS}
-              value={gender}
-              onChange={setGender}
-            />
-          </View>
-        </View>
 
         {/* Loading, error, empty, or the list */}
         {loading ? (
@@ -329,38 +230,6 @@ export default function PatientsScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#f2f4f1' },
   content: { flex: 1, padding: 16 },
-
-  // Count line above the search
-  count: { fontSize: 12, color: '#6b7280', marginBottom: 10 },
-
-  // Search input
-  search: {
-    backgroundColor: '#ffffff',
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 11,
-    fontSize: 14,
-    color: '#111827',
-    marginBottom: 12,
-  },
-
-  // Dark "+ New patient" button
-  newButton: {
-    backgroundColor: '#0f172a',
-    borderRadius: 10,
-    paddingVertical: 13,
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  newButtonText: { color: '#ffffff', fontWeight: '600', fontSize: 15 },
-
-  // Sort and gender row: two equal columns with a gap between them
-  filterRow: {
-    flexDirection: 'row',
-    gap: 10,
-    marginBottom: 16,
-  },
-  filterItem: { flex: 1 },
 
   // Previous / Next row
   pager: {
