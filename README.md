@@ -4,3 +4,5 @@ I have Worked on
 2.Patient page
 
 3.Wards
+
+4.Inpatient statement
